@@ -59,7 +59,7 @@ def test_an_unknown_check_exits_2_and_lists_the_registered_names(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """An unregistered check name exits with code 2 and names the registered checks."""
-    monkeypatch.setitem(cli.CHECKS, "demo", record([], 0))
+    monkeypatch.setattr(cli, "CHECKS", {"demo": record([], 0)})
     assert cli.main(["check", "nothing"]) == 2
     assert "registered: demo" in capsys.readouterr().err
 

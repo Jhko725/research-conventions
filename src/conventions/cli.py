@@ -26,17 +26,26 @@ import argparse
 import sys
 from collections.abc import Callable
 
-from conventions import config
+from conventions import config, test_index
+from conventions.checks import containers, dependencies, docstrings, spelling, tests
 from conventions.config import Config, ConfigError
 
 
 Entry = Callable[[Config, list[str]], int]
 """The signature of a registered check or command."""
 
-CHECKS: dict[str, Entry] = {}
+CHECKS: dict[str, Entry] = {
+    "containers": containers.main,
+    "dependencies": dependencies.main,
+    "docstrings": docstrings.main,
+    "spelling": spelling.main,
+    "tests": tests.main,
+}
 """The checks that ``conv check <name>`` runs, by name."""
 
-COMMANDS: dict[str, Entry] = {}
+COMMANDS: dict[str, Entry] = {
+    "test-index": test_index.main,
+}
 """The commands that ``conv <name>`` runs, by name, beside ``check``."""
 
 
