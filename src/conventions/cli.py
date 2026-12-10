@@ -26,8 +26,17 @@ import argparse
 import sys
 from collections.abc import Callable
 
-from conventions import config, test_index
-from conventions.checks import containers, dependencies, docstrings, spelling, tests
+from conventions import bibliography, config, test_index
+from conventions.checks import (
+    containers,
+    dependencies,
+    docs,
+    docstrings,
+    md_math,
+    references,
+    spelling,
+    tests,
+)
 from conventions.config import Config, ConfigError
 
 
@@ -37,13 +46,17 @@ Entry = Callable[[Config, list[str]], int]
 CHECKS: dict[str, Entry] = {
     "containers": containers.main,
     "dependencies": dependencies.main,
+    "docs": docs.main,
     "docstrings": docstrings.main,
+    "md-math": md_math.main,
+    "references": references.main,
     "spelling": spelling.main,
     "tests": tests.main,
 }
 """The checks that ``conv check <name>`` runs, by name."""
 
 COMMANDS: dict[str, Entry] = {
+    "references": bibliography.main,
     "test-index": test_index.main,
 }
 """The commands that ``conv <name>`` runs, by name, beside ``check``."""
