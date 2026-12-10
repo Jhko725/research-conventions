@@ -4,10 +4,16 @@
 A citation resolves to an entry in ``docs/references.bib``; a relative Markdown link
 resolves to a file in the repository.
 
-A citation is an author-year key, ``Lust 2001``, ``Wilson & Moehlis 2016``,
-``Langfield et al. 2014``, optionally followed by a locator after a comma:
-``(Lust 2001, Eq. 10)``, ``(Wilson & Moehlis 2016, Eq. 7; Kvalheim & Revzen 2021, Prop.
-5)``. The bibliography ``docs/references.bib`` has one entry per key, the key derived
+A citation is an author-year key for one author, for two authors joined by ``&``, or
+for more with ``et al.``, optionally followed by a locator after a comma. A line that
+carries the marker ``references:ignore`` is not checked, as these examples show:
+
+    Lust 2001                                         references:ignore
+    Langfield et al. 2014                             references:ignore
+    (Wilson & Moehlis 2016, Eq. 7)                    references:ignore
+    (Lust 2001, Eq. 10; Kvalheim & Revzen 2021)       references:ignore
+
+The bibliography ``docs/references.bib`` has one entry per key, the key derived
 from the entry's authors and year by `conventions.bibliography` (or given by the entry's
 ``key`` field), and this check fails on any key in the documents, docstrings or tests
 that is not an entry there. It also lists the entries that nothing cites, as
