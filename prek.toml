@@ -28,3 +28,21 @@ hooks = [
   # tomli lets the hook read [tool.codespell] from pyproject.toml on Python < 3.11.
   { id = "codespell", additional_dependencies = ["tomli"] },
 ]
+
+# Every check of the package, run on this repository as its adopters run it. The
+# `files`, `types` and `pass_filenames` settings say which files reach each check: a
+# check that takes paths gets the tracked files of its types, and a check that walks
+# the tree itself gets none and runs when a file it reads changes.
+[[repos]]
+repo = "local"
+hooks = [
+  { id = "check-spelling", name = "check-spelling (-ise families)", entry = "uv run conv check spelling", language = "system", types_or = ["python", "markdown", "toml", "yaml"] },
+  { id = "check-md-math", name = "check-md-math (GitHub and VS Code previews; frontmatter)", entry = "uv run conv check md-math", language = "system", files = "\\.md$" },
+  { id = "check-references", name = "check-references (citations and relative links resolve; references.md is generated from references.bib)", entry = "uv run conv check references", language = "system", types_or = ["python", "markdown", "bib"] },
+  { id = "check-docstrings", name = "check-docstrings (headers on their own line; private functions documented; modules under 600 lines)", entry = "uv run conv check docstrings", language = "system", types = ["python"] },
+  { id = "check-changes", name = "check-changes (each review round of a change document covers exactly the files changed in it)", entry = "uv run conv check changes", language = "system", pass_filenames = false, always_run = true },
+  { id = "check-containers", name = "check-containers (no Array in a frozen dataclass or a static field; NamedTuple by the namedtuple keys)", entry = "uv run conv check containers", language = "system", pass_filenames = false, types = ["python"] },
+  { id = "check-docs", name = "check-docs (vocabularies, headings, index, ledger, architecture, ADRs, unconfirmed markers, templates)", entry = "uv run conv check docs", language = "system", pass_filenames = false, files = "^(docs/.*\\.md|src/.*\\.py)$" },
+  { id = "check-dependencies", name = "check-dependencies (declared packages; src/ imports no scripts, notebooks or tests; import rules)", entry = "uv run conv check dependencies", language = "system", pass_filenames = false, files = "(\\.py|^pyproject\\.toml)$" },
+  { id = "check-tests", name = "check-tests (a protects marker on every test of a raise; private imports listed in PRIVATE_IMPORTS)", entry = "uv run conv check tests", language = "system", pass_filenames = false, files = "^(tests/.*\\.py|src/conventions/checks/tests\\.py)$" },
+]

@@ -26,6 +26,14 @@ check ty="uv run ty":
 test *arguments:
     uv run pytest {{arguments}}
 
+# Write docs/references.md from docs/references.bib
+references:
+    uv run conv references
+
+# The test index that the test-reviewer agent reads: one line per test of the suite
+test-index:
+    uv run conv test-index
+
 # Every [unconfirmed] marker under docs/ with its file and line. The conventions
 # document is left out: it defines the marker rather than using it.
 pending:
