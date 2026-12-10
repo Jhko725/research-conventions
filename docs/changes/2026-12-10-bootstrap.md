@@ -1,7 +1,7 @@
 ---
 type: change
-status: in-progress
-updated: 2026-12-10
+status: landed
+updated: 2026-12-11
 sources:
   - "../plans/2026-12-10-bootstrap.md"
 ---
@@ -18,19 +18,176 @@ on the repository itself.
 
 ## Design
 
-Unit 6 writes this section.
+The decisions are Joon's of 2026-12-10 unless a marker says otherwise. The plan,
+[`../plans/2026-12-10-bootstrap.md`](../plans/2026-12-10-bootstrap.md), numbers the
+assumptions A1 to A12, and this section gives each its standing.
+
+**Delivery and license.** One public repository holds the package, and the shared Claude
+files will be synced into each adopter
+([ADR-0001](../decisions/0001-delivery.md)). The package is under GPL-3.0-or-later, and
+the files that it will sync are under MIT
+([ADR-0002](../decisions/0002-license-split.md)). Both can be undone before the first
+tag and are costly after it.
+
+**Rules of one repository are data.** A fact about one adopter is a key of
+`[tool.conventions]`, and a check that needs code stays in its repository as a local
+hook. The alternative was a plugin interface, which would be an interface to keep stable
+across four pinned versions for one user. The keys are listed in
+[`../coding-standards.md`](../coding-standards.md) § Configuration.
+
+**The assumptions of the plan.**
+
+- A1, four rounds, of which this branch is the first: decided.
+- A2, the module layout of `src/conventions/`: one module per check under `checks/`,
+  with `config.py`, `cli.py`, `markdown.py`, `bibliography.py` and `test_index.py`
+  beside them [unconfirmed].
+- A3, the command grammar `conv check <name> [arguments]`, `conv references` and
+  `conv test-index` [unconfirmed].
+- A4, the key names of `[tool.conventions]`, with the table `namedtuple`: decided.
+- A5, the two optional settings of the `NamedTuple` rule: decided.
+- A6, the built-in document types: not confirmed, and marked in the coding standards.
+- A7, plans stay under the spelling check: decided.
+- A8, the list of old-format documents is not ported: decided.
+- A9, the italic-label rule is ported for every repository: not confirmed, and marked
+  in the coding standards.
+- A10, `docs/verification.md` is not written, because the package makes no numerical
+  claim [unconfirmed].
+- A11, the implementing session commits `uv.lock`: done in unit 1, the only unit that
+  changed a dependency.
+- A12, Joon confirms with his employer that he may publish the code before the first
+  tag: his task. The branch creates no tag.
+
+**Decisions taken during the run.** Joon took each of these on 2026-12-10 or
+2026-12-11, after a stop of the run.
+
+- The generated references page names `conv references` and `conv check references` in
+  its header, and the message for a stale page says to run `conv references`. The plan
+  expected the check to pass on an adopter's committed page before regeneration. It
+  cannot, since the header differs, so an adopter regenerates its page once at
+  adoption. The rejected alternative kept the header of the source, which names scripts
+  that adoption deletes.
+- A `doc-types` entry with empty `headings` leaves its type without required headings,
+  for a new type and for a built-in one. The rejected reading stored an empty form,
+  which rule 8 of the document check could never match with a template.
+- The comments, docstrings and documents of this repository describe this repository.
+  They name no ADR, branch, function or section of another repository. The source line
+  of a ported file stays, as rule R1 requires.
+- The spelling check keeps the s in a word derived from a verb of its exception list,
+  such as "advisable" from "advise". The source check flagged every word in `-isable`
+  and `-isation`.
+- The built-in skip list of the spelling check no longer names the directories `icon`
+  and `third_party`, which no cloned source has.
+- The ruff settings of this repository drop the notebook lines, the `F722` ignore and
+  the banned import of `jax.scipy.linalg.expm`, since the repository has no notebook
+  and no JAX.
+- Rule 6 of the document check lives in `checks/adr.py`. With every check turned on
+  here, `checks/docs.py` had 667 lines, over the limit of 600 that
+  `conv check docstrings` sets for a module under `src`. The rejected alternatives were
+  to move the tables of built-in types, which the plan keeps in `docs.py`, and to raise
+  the limit, which would change the rule for every adopter.
+
+**Adaptations of the ported checks, by file.** Every check takes the `Config` as an
+argument and is registered in `cli.py`; the items below are what changed beyond that.
+
+- `checks/containers.py` and `checks/docstrings.py`: a clean path equal to `src` counts
+  as under `src`. The source matched only paths that start with `src/`, so the default
+  `clean` would have scanned nothing. Paths given as arguments resolve against the
+  working directory.
+- `checks/containers.py`: the `NamedTuple` rule reads the `namedtuple` keys and has one
+  report text per condition.
+- `checks/spelling.py`: `plans` and one adopter's directory leave the skip list, and
+  `Config.skip` joins it.
+- `checks/dependencies.py`: the directory rules come from `Config.import_rules`. The
+  empty table of allowed undeclared imports is dropped, since no key holds it.
+- `checks/tests.py` and `test_index.py`: the package name comes from `Config.package`,
+  and the marker kind `auto` is dropped.
+- `checks/docs.py`: `doc_type_tables` merges `Config.doc_types` over the built-in
+  tables, and rules 1, 2 and 8 read the merged tables.
+- `bibliography.py` and `checks/references.py`: the header of the page names the
+  package from `Config.package`, and the check imports the generator.
+- `checks/changes.py`: the base is `origin/<base>` from `Config.base`, and the list of
+  old-format documents is gone. `main` changes into the root before it runs git, because
+  git names files relative to the root, and a run from a subdirectory would otherwise
+  find no document and pass.
+- `checks/handoff.py`: the root and the package come from `Config`. It needs `git` and
+  `just` on the path, and `uv run` provides `just` from the `dev` group.
+
+**Tests of an earlier unit changed later.** Unit 2 changed one line of
+`tests/test_cli.py`: the test of an unknown check name replaces the registry, because
+it had assumed an empty one.
 
 ## Bugs fixed
 
-Unit 6 writes this section.
+- The spelling check flagged American words that end in `-isable` or `-isation` and
+  derive from a verb whose `-ise` is correct, such as "advisable", "revisable" and
+  "improvisation". The check now reads its exception list for these suffixes too
+  (`374ab9f`).
+- `conv check changes`, run from a subdirectory, found no change document and printed
+  `0 problem(s)`. The check now runs in the repository root (`0057dde`).
 
 ## Tests
 
-Unit 6 writes this section.
+`uv run just test` runs the one tier. On the last commit of the branch it gives
+`86 passed`: 4 in `test_cli.py`, 9 in `test_config.py`, 7 in `test_containers.py`, 7 in
+`test_docstrings.py`, 7 in `test_spelling.py`, 10 in `test_dependencies.py`, 9 in
+`test_tests.py`, 7 in `test_md_math.py`, 12 in `test_docs.py`, 2 in
+`test_references.py`, 6 in `test_changes.py` and 6 in `test_handoff.py`. Each check has
+a test that plants a violation of each of its rules in a temporary repository, and the
+tests ported from the sources run against a `Config` built in the test.
+
+`uv run just check` exits 0. Its 16 hooks pass, and the type check prints
+`All checks passed!`.
+
+The parity runs compare this package with the source scripts. Each ran the package
+inside a scratch copy of a source at the commit that the plan names, with the parity
+table of the plan appended to the copy's `pyproject.toml`.
+
+| Source | Command | Tail |
+|---|---|---|
+| `deep_isochron`, `master` | `conv check containers` | `0 problem(s)` |
+| `deep_isochron`, `master` | `conv check docstrings` on the Python files | `0 problem(s)` |
+| `deep_isochron`, `master` | `conv check spelling` on the text files | `0 problem(s)` |
+| `deep_isochron`, `test-scope` | `conv check tests` | `0 problem(s)` |
+| `deep_isochron`, `test-scope` | `conv test-index`, counted in lines | `313` |
+| `deep_isochron`, `master` | `conv check docs` | `72 document(s) checked, 0 problem(s)` |
+| `deep_isochron`, `master` | `conv check md-math` on the Markdown files | `72 file(s) checked, 0 problem(s)` |
+| `deep_isochron`, `master` | `conv references`, then `conv check references` | `all 89 cited keys resolve; no broken relative links` |
+| UniversalForceReconstruction, `master` | `conv check docs` | `23 document(s) checked, 0 problem(s)` |
+| `deep_isochron`, `test-scope` | `conv check changes` | `0 problem(s)` |
+| `deep_isochron`, `master` | `conv check changes` | `` `HEAD` is on `origin/master`: no branch under review `` |
+
+One tail differs from the plan. `conv check references` fails on the committed page of
+`deep_isochron` until `conv references` has regenerated it, because the header changed
+(*Design*). The regeneration changes the header paragraph and the `updated` field of
+that page, and no entry. Every run of the table was repeated on the last code commit
+of the branch, `8746963`.
 
 ## Open issues
 
-Unit 6 writes this section.
+- `.claude/rules/working-rules.md` names `.claude/rules/repo.md`, which does not exist.
+  Round 2 creates the local addendum.
+- The `.claude/` files of this repository are under the GPL until round 2 gives the
+  synced files their MIT license.
+- `conv check dependencies` has no comparison on a source. It reads the installed
+  distributions, and no source was synced. Its evidence is its 10 tests.
+- A `doc-types` entry keyed `design` changes the statuses of `design` and not the
+  headings of `design/method`, because the forms of a design document are keyed
+  `design/<kind>`. Joon keeps the question open; round 2 moves the forms to a data file.
+- `in_scope` is written twice, in `checks/containers.py` and `checks/docstrings.py`, as
+  in the sources.
+- The checks hold fixed names that are not keys: the scanned directories of the
+  dependencies check (`src`, `tests`, `scripts`), the scope of the references check, the
+  limit of 600 lines per module, and the decorator kinds of the test index. The
+  container check and the header form of docstrings assume JAX research code. A key for
+  any of them is a change to the table of the plan.
+- `conv check handoff` flags 4 mentions in the plan against the last commit:
+  `docs/verification.md` (A10) and `.claude/rules/repo.md`, three times. The plan is
+  frozen, and both files are absent by decision.
+- The docstring of `checks/changes.py` says that the *Thoughts* and *Modifications*
+  columns are Joon's. Round 2 decides whether a synced text names him.
+- `CONTEXT_FLUX_NO` was not cloned in this round, so nothing here was compared with it.
+- The branch has no tag, and CI has not run: the workflow runs on a push to `main` and
+  on a pull request.
 
 ## Review notes
 
@@ -38,7 +195,7 @@ Unit 6 writes this section.
 
 | Change | Thoughts | Modifications |
 |---|---|---|
-| `docs/plans/2026-12-10-bootstrap.md` — Unit 0: the handoff of round 1, committed verbatim under a frontmatter block with `status: planned`. | | |
+| `docs/plans/2026-12-10-bootstrap.md` — Unit 0: the handoff of round 1, committed verbatim under a frontmatter block with `status: planned`. Unit 6: the status becomes `executed`. | | |
 | `.github/workflows/ci.yml` — Unit 1: one job that checks out with full history, installs Python 3.13 with `uv`, and runs `just check "uvx ty@latest"` and `just test` on a push to `main` and on a pull request. | | |
 | `.gitignore` — Unit 1: the virtual environment, the caches and the build output. | | |
 | `.python-version` — Unit 1: Python 3.13. | | |
@@ -90,10 +247,12 @@ Unit 6 writes this section.
 | `docs/document-conventions.md` — Unit 5: the kinds of document, their forms, and the checks that enforce them. | | |
 | `docs/coding-standards.md` — Unit 5: rules R1 to R7, the tier, the keys of `[tool.conventions]`, and the table of checks. | | |
 | `docs/architecture.md` — Unit 5: the module map and the path of one `conv check` call. | | |
-| `docs/roadmap.md` — Unit 5: the four rounds, the adoption order, and an empty *Done* ledger. | | |
+| `docs/roadmap.md` — Unit 5: the four rounds, the adoption order, and an empty *Done* ledger. Unit 6: units 1 to 5 appended to the *Done* ledger. | | |
 | `docs/glossary.md` — Unit 5: the terms adopter, check, hook, clean scope, parity table, round and review commit. | | |
 | `docs/findings.md` — Unit 5: finding 1, the copies that disagreed on spell-checking plans. | | |
 | `docs/references.bib` — Unit 5: the empty bibliography. | | |
 | `docs/references.md` — Unit 5: the page generated from the empty bibliography by `conv references`. | | |
-| `docs/index.md` — Unit 5: every document with its status. | | |
-| `docs/changes/2026-12-10-bootstrap.md` — Unit 5: this document, with round 1 of *Review notes*. | | |
+| `docs/index.md` — Unit 5: every document with its status. Unit 6: the two ADRs under *In force*, and the statuses of the plan and of this document. | | |
+| `docs/changes/2026-12-10-bootstrap.md` — Unit 5: this document, with round 1 of *Review notes*. Unit 6: *Design*, *Bugs fixed*, *Tests* and *Open issues*, and the status `landed`. | | |
+| `docs/decisions/0001-delivery.md` — Unit 6: ADR-0001, the checks ship as a public package and shared files are synced. | | |
+| `docs/decisions/0002-license-split.md` — Unit 6: ADR-0002, the GPL for the package and MIT for the files it syncs. | | |

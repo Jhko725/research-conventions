@@ -1,7 +1,7 @@
 ---
 type: index
 status: current
-updated: 2026-12-10
+updated: 2026-12-11
 sources:
   - "Every document under docs/"
 ---
@@ -29,6 +29,8 @@ are in [`document-conventions.md`](document-conventions.md).
 
 | ADR | Status | Decision |
 |---|---|---|
+| [0001](decisions/0001-delivery.md) | accepted | the checks ship as a public package; shared files are synced into each adopter |
+| [0002](decisions/0002-license-split.md) | accepted | GPL-3.0-or-later for the package, MIT for the files it syncs |
 
 ### Superseded
 
@@ -39,10 +41,10 @@ are in [`document-conventions.md`](document-conventions.md).
 
 | Document | Status | Branch |
 |---|---|---|
-| [`changes/2026-12-10-bootstrap.md`](changes/2026-12-10-bootstrap.md) | in-progress | `bootstrap` |
+| [`changes/2026-12-10-bootstrap.md`](changes/2026-12-10-bootstrap.md) | landed | `bootstrap` |
 
 ## Plans
 
 | Document | Status | Round |
 |---|---|---|
-| [`plans/2026-12-10-bootstrap.md`](plans/2026-12-10-bootstrap.md) | planned | round 1, `bootstrap` |
+| [`plans/2026-12-10-bootstrap.md`](plans/2026-12-10-bootstrap.md) | executed | round 1, `bootstrap` |

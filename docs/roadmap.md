@@ -1,7 +1,7 @@
 ---
 type: roadmap
 status: current
-updated: 2026-12-10
+updated: 2026-12-11
 sources:
   - "The plan of round 1, plans/2026-12-10-bootstrap.md, section 11"
 ---
@@ -22,4 +22,10 @@ sources:
 
 ## Done
 
-The ledger is empty until unit 6.
+| When | Branch | What | Record |
+|---|---|---|---|
+| 2026-12-11 | `bootstrap` | Unit 1: the package skeleton, `Config` read from `[tool.conventions]`, the command `conv`, the task runner and CI | [`changes/2026-12-10-bootstrap.md`](changes/2026-12-10-bootstrap.md) |
+| 2026-12-11 | `bootstrap` | Unit 2: the code checks `containers`, `docstrings`, `spelling`, `dependencies` and `tests`, and the test index | the same document |
+| 2026-12-11 | `bootstrap` | Unit 3: the document checks `md-math`, `docs` and `references`, and the bibliography generator | the same document |
+| 2026-12-11 | `bootstrap` | Unit 4: the process checks `changes` and `handoff` | the same document |
+| 2026-12-11 | `bootstrap` | Unit 5: the Claude configuration, the `docs/` tree, and every check run on this repository | the same document; [ADR-0001](decisions/0001-delivery.md), [ADR-0002](decisions/0002-license-split.md) |
