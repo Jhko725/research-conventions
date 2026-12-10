@@ -1,0 +1,30 @@
+# From Jhko725/sandbox .github/workflows/ci.yml at 4ac94f5.
+# One job, a sequence of `just` recipes from the justfile, so that a command list is
+# written once and CI runs what a developer runs: the hooks of prek.toml, the type
+# check as `uvx ty@latest`, so that a new release of ty shows here first, and the tests.
+# When the type check alone goes red, `uv lock --upgrade-package ty` and fix forward.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.13
+      - run: uv sync
+      - run: uv run just check "uvx ty@latest"
+      - run: uv run just test

@@ -1,0 +1,92 @@
+[project]
+name = "conventions"
+version = "0.1.0"
+description = "Checks of code and documents shared by research repositories, run as `conv`"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+authors = [
+    { name = "Joon-Hyuk Ko", email = "jhko725@kias.re.kr" }
+]
+requires-python = ">=3.13"
+# The three packages that the source check scripts import.
+dependencies = [
+    "bibtexparser>=2.1.0",
+    "markdown-it-py>=3.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+conv = "conventions.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/conventions"]
+
+[tool.ruff]
+line-length = 88  # ruff's default; pinned so editors with other profiles agree
+extend-include = ["*.ipynb"]
+src = []
+fix = true
+
+[tool.ruff.lint]
+fixable = ["I001", "F401"]
+ignore = ["E402", "E721", "E731", "E741", "F722"]
+# TID251 enforces banned-api below. W605 rejects an invalid escape, such as LaTeX's
+# "\Phi" in a docstring that is not raw, which Python only reports as a SyntaxWarning.
+# D100-D103 require a docstring on every public module, class, method and function;
+# the content rules are in docs/coding-standards.md. C901 bounds the decision points
+# of one function (`if`, loop, `except`, `case`, nested `def`), as McCabe counts them.
+select = ["E", "F", "W605", "I001", "TID251", "D100", "D101", "D102", "D103", "C901"]
+
+[tool.ruff.lint.mccabe]
+# UFR's value, lower than ruff's default of 10: at 10 the rule would pass two functions
+# that it flags at 8, `evaluation.Evaluator.__call__` and `find_nan.main`.
+max-complexity = 8
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"  # the section parser; only the selected D rules run
+
+[tool.ruff.lint.per-file-ignores]
+# Docstrings are required everywhere the prose pass (branch `prose`, 2026-10-26) went:
+# the package, its tests and its scripts. Notebooks stay exempt.
+"*.ipynb" = ["D"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"dataclasses.replace".msg = "use copy.replace (Python 3.13, this project's floor)"
+"jax.scipy.linalg.expm".msg = "use linear.cayley: expm's 16-step cond scan is a host round trip per step on GPU (ADR-0010)"
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+lines-after-imports = 2
+order-by-type = false
+
+[dependency-groups]
+dev = [
+    "prek>=0.2",  # the pre-commit runner of prek.toml; `just setup` installs its hook
+    "pytest>=9.1.1",
+    "pytest-xdist>=3.8.0",
+    "rust-just>=1.59.0",  # the task runner: `uv run just --list` (justfile)
+    "ty>=0.0.88",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --import-mode=importlib --strict-markers"
+markers = [
+    "protects(reason): a test of a raise, with what goes wrong without the raise",
+]
+
+[tool.codespell]
+# The irregular British spellings and typos. "./docs/changes" skips the directory when
+# codespell walks from the root (CI); "docs/changes/*" skips the paths a git hook
+# passes. A landed change document is history and keeps its reviewer's words. The
+# plans under docs/plans stay in scope.
+builtin = "clear,en-GB_to_en-US"
+skip = "*.lock,./docs/changes,docs/changes/*"
+
+[tool.conventions]
+package = "conventions"
+base = "main"
