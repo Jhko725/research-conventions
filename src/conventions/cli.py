@@ -28,10 +28,12 @@ from collections.abc import Callable
 
 from conventions import bibliography, config, test_index
 from conventions.checks import (
+    changes,
     containers,
     dependencies,
     docs,
     docstrings,
+    handoff,
     md_math,
     references,
     spelling,
@@ -44,10 +46,12 @@ Entry = Callable[[Config, list[str]], int]
 """The signature of a registered check or command."""
 
 CHECKS: dict[str, Entry] = {
+    "changes": changes.main,
     "containers": containers.main,
     "dependencies": dependencies.main,
     "docs": docs.main,
     "docstrings": docstrings.main,
+    "handoff": handoff.main,
     "md-math": md_math.main,
     "references": references.main,
     "spelling": spelling.main,
