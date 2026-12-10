@@ -27,13 +27,12 @@ packages = ["src/conventions"]
 
 [tool.ruff]
 line-length = 88  # ruff's default; pinned so editors with other profiles agree
-extend-include = ["*.ipynb"]
 src = []
 fix = true
 
 [tool.ruff.lint]
 fixable = ["I001", "F401"]
-ignore = ["E402", "E721", "E731", "E741", "F722"]
+ignore = ["E402", "E721", "E731", "E741"]
 # TID251 enforces banned-api below. W605 rejects an invalid escape, such as LaTeX's
 # "\Phi" in a docstring that is not raw, which Python only reports as a SyntaxWarning.
 # D100-D103 require a docstring on every public module, class, method and function;
@@ -48,10 +47,6 @@ max-complexity = 8
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"  # the section parser; only the selected D rules run
-
-[tool.ruff.lint.per-file-ignores]
-# Docstrings are required in the package and its tests. Notebooks stay exempt.
-"*.ipynb" = ["D"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "dataclasses.replace".msg = "use copy.replace (Python 3.13, this project's floor)"
