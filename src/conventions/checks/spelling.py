@@ -42,9 +42,10 @@ ISE_IS_CORRECT: frozenset[str] = frozenset(
     """.split()
 )
 
-# Suffixes with no exceptions at all: no English word ends in -isation or -isable and
-# keeps the s in American English.
-EXCEPTION_FREE = re.compile(
+# The suffixes derived from an `-ise` verb. A word keeps its s in American English only
+# when its verb is in the exception list: "advisable" and "improvisation" are correct
+# because "advise" and "improvise" are.
+DERIVED_FAMILY = re.compile(
     r"\b([A-Za-z]{3,}?)(isation|isations|isable|isability|isational)\b"
 )
 # The verb family, where the exception list applies.
@@ -92,17 +93,17 @@ def check_text(text: str) -> Iterator[tuple[int, str, str]]:
         if any(marker in line for marker in IGNORE_MARKERS):
             continue
         for pattern, honor_exceptions in (
-            (EXCEPTION_FREE, False),
+            (DERIVED_FAMILY, True),
             (ISE_FAMILY, True),
             (YSE_FAMILY, False),
         ):
             for match in pattern.finditer(line):
                 stem, suffix = match.group(1), match.group(2)
                 word = match.group(0)
-                if honor_exceptions:
-                    base = stem.lower() + "ise"
-                    if base in ISE_IS_CORRECT or stem.lower().endswith("w"):
-                        continue
+                if honor_exceptions and stem.lower() + "ise" in ISE_IS_CORRECT:
+                    continue
+                if pattern is ISE_FAMILY and stem.lower().endswith("w"):
+                    continue
                 yield number, word, _americanize(stem, suffix)
 
 

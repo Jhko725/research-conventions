@@ -35,7 +35,14 @@ def test_the_ise_family_is_flagged() -> None:
     ]
 
 
-def test_the_exception_free_suffixes_are_flagged() -> None:
+def test_a_suffix_of_an_excepted_verb_is_not_flagged() -> None:
+    """A word derived from a verb of the exception list keeps its s: "advisable" comes
+    from "advise", and "improvisation" from "improvise"."""
+    text = "It is advisable to keep the improvisation revisable.\n"
+    assert flagged(text) == []
+
+
+def test_the_derived_suffixes_are_flagged() -> None:
     """An ``-isation`` or ``-isable`` word is flagged with its ``-iz`` spelling."""
     text = "The organisation is realisable.\n"  # codespell:ignore
     assert flagged(text) == [
