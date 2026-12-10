@@ -13,10 +13,10 @@ without a word. An example of a full table:
 
 ```toml
 [tool.conventions]
-package = "deep_isochron"
+package = "my_package"
 base = "master"
 clean = ["src", "tests", "scripts"]
-skip = ["isochron2pbvp"]
+skip = ["legacy"]
 
 [tool.conventions.namedtuple]
 allowed-suffix = "Params"
