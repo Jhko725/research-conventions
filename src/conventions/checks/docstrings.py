@@ -4,8 +4,8 @@
 every private function and class under ``src``; a bound on a module's length; and a
 docstring that opens with a label from a plan.
 
-`docs/coding-standards.md` § Docstrings fixes the form diffrax writes: each header
-stands on its own line, followed by a blank line and then the bullets or the paragraph.
+The form of a header is the one that diffrax writes: each header stands on its own
+line, followed by a blank line and then the bullets or the paragraph.
 ruff's pydocstyle rules know Google and numpy sections, not these, so the check is a
 regex: a header line with text after the closing stars, or without a blank line after
 it, is flagged.

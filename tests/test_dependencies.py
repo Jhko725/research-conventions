@@ -20,13 +20,13 @@ def config_with_rules(root: Path) -> Config:
                 directory="measurement",
                 subpackage="instruments",
                 libraries=frozenset(),
-                reason="measurement/ imports `{name}` (rule N10)",
+                reason="measurement/ imports `{name}` (the measurement rule)",
             ),
             ImportRule(
                 directory="training",
                 subpackage="units",
                 libraries=frozenset({"astropy", "unxt", "pint"}),
-                reason="training/ imports `{name}` (rule R1)",
+                reason="training/ imports `{name}` (the units rule)",
             ),
         ),
     )
@@ -55,7 +55,7 @@ def test_measurement_rule_flags_every_form_of_an_instruments_import(
         dependencies.directory_problems(config, module, "example.py", imported)
     )
     assert len(flagged) == 1
-    assert "(rule N10)" in flagged[0]
+    assert "(the measurement rule)" in flagged[0]
     assert not list(
         dependencies.directory_problems(
             config, module, "example.py", [(1, "demo.units", 0)]
@@ -89,7 +89,7 @@ def test_training_rule_flags_every_form_of_a_units_import(
     )
     assert len(flagged) == 1
     assert flagged[0].startswith("example.py:1: training/ imports")
-    assert "(rule R1)" in flagged[0]
+    assert "(the units rule)" in flagged[0]
     assert not list(
         dependencies.directory_problems(
             config, module, "example.py", [(1, "demo.system", 0)]

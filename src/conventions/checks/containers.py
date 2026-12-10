@@ -1,6 +1,5 @@
 # From Jhko725/UniversalForceReconstruction scripts/checks/check_containers.py at 37736a5.  # noqa: E501
-"""Check the container rule of `docs/coding-standards.md`: which class holds which kind
-of value.
+"""Check the container rule: which class holds which kind of value.
 
 A value that a JAX transform sees is an ``eqx.Module``; a value that must stay out of
 tracing is a frozen ``@dataclass`` holding NumPy or Python values; a ``NamedTuple`` is

@@ -42,21 +42,19 @@ ignore = ["E402", "E721", "E731", "E741", "F722"]
 select = ["E", "F", "W605", "I001", "TID251", "D100", "D101", "D102", "D103", "C901"]
 
 [tool.ruff.lint.mccabe]
-# UFR's value, lower than ruff's default of 10: at 10 the rule would pass two functions
-# that it flags at 8, `evaluation.Evaluator.__call__` and `find_nan.main`.
+# Lower than ruff's default of 10, so that a function with many branches is split
+# before it grows.
 max-complexity = 8
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"  # the section parser; only the selected D rules run
 
 [tool.ruff.lint.per-file-ignores]
-# Docstrings are required everywhere the prose pass (branch `prose`, 2026-10-26) went:
-# the package, its tests and its scripts. Notebooks stay exempt.
+# Docstrings are required in the package and its tests. Notebooks stay exempt.
 "*.ipynb" = ["D"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "dataclasses.replace".msg = "use copy.replace (Python 3.13, this project's floor)"
-"jax.scipy.linalg.expm".msg = "use linear.cayley: expm's 16-step cond scan is a host round trip per step on GPU (ADR-0010)"
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
